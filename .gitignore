@@ -1,0 +1,12 @@
+# Python compilation files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python Virtual Environments
+venv/
+env/
+.venv/
+ENV/
+.env
