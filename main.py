@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import models
 from database import engine
 from api.router import api_router
@@ -11,16 +13,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Mount static files folder
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 # Register unified API router
-app.include_router(api_router)
+app.include_router(api_router, prefix="/api")
 
 
 @app.get("/", tags=["Root"])
 def read_root():
-    return {
-        "message": "Welcome to the E-Commerce API!",
-        "docs_url": "/docs",
-        "redoc_url": "/redoc"
-    }
+    return FileResponse("static/index.html")
+
 
 

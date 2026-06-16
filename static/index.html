@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI E-Commerce Analytics Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=1.0.3">
+</head>
+
+<body>
+    <div class="glow-backdrop bg-glow-1"></div>
+    <div class="glow-backdrop bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="logo-wrapper">
+                    <span class="logo-icon">📊</span>
+                    <h1>E-Commerce AI Analytics</h1>
+                </div>
+                <p class="subtitle">Dynamic Natural Language to SQL & Real-time Visual Insights</p>
+            </div>
+            <div class="header-right">
+                <div class="status-badge connected">
+                    <span class="status-dot"></span>
+                    <span>Database: Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI presets grid -->
+        <section class="kpi-presets-section">
+            <h2 class="section-title">Common E-Commerce KPIs</h2>
+            <div class="presets-grid">
+                <button class="preset-card" id="kpi-stock" data-prompt="What are the top 5 products by stock quantity?">
+                    <div class="preset-icon">📦</div>
+                    <div class="preset-info">
+                        <h3>Stock Levels</h3>
+                        <p>Top 5 products by stock quantity</p>
+                    </div>
+                </button>
+                <button class="preset-card" id="kpi-revenue"
+                    data-prompt="What is the total revenue by product category?">
+                    <div class="preset-icon">💰</div>
+                    <div class="preset-info">
+                        <h3>Category Revenue</h3>
+                        <p>Total sales share by category</p>
+                    </div>
+                </button>
+                <button class="preset-card" id="kpi-customers" data-prompt="Show the count of customers in each city.">
+                    <div class="preset-icon">📍</div>
+                    <div class="preset-info">
+                        <h3>Customer Cities</h3>
+                        <p>Customer counts by geographic city</p>
+                    </div>
+                </button>
+                <button class="preset-card" id="kpi-spenders"
+                    data-prompt="What is the total amount spent by each customer?">
+                    <div class="preset-icon">💳</div>
+                    <div class="preset-info">
+                        <h3>Customer Spending</h3>
+                        <p>Total spending leaderboard</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Query Form Section -->
+        <section class="query-section">
+            <div class="query-card-wrapper">
+                <form id="query-form" class="query-form">
+                    <div class="input-container">
+                        <span class="input-icon">⚡</span>
+                        <input type="text" id="query-input"
+                            placeholder="Ask anything about your products, sales, customers, or reviews..." required
+                            autocomplete="off">
+                        <button type="submit" id="submit-btn" class="glow-button">
+                            <span class="btn-text">Execute AI Query</span>
+                            <div class="spinner" id="btn-spinner"></div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Main Visual Panel (Chart & Details) -->
+        <section class="results-section hidden" id="results-section">
+            <div class="results-grid">
+                <!-- Visual Chart Card -->
+                <div class="result-card chart-card">
+                    <div class="card-header">
+                        <h2>Visualization</h2>
+                        <span class="badge" id="chart-type-badge">Bar Chart</span>
+                    </div>
+                    <div class="chart-container-wrapper">
+                        <div id="chart-loading" class="chart-overlay hidden">
+                            <div class="spinner-large"></div>
+                            <p>Generating visualization...</p>
+                        </div>
+                        <div id="chart-placeholder" class="chart-placeholder">
+                            <span>No visual representation suitable for tabular list data.</span>
+                        </div>
+                        <img id="chart-img" class="chart-img hidden" src="" alt="Matplotlib Chart">
+                    </div>
+                </div>
+
+                <!-- Explanation / SQL Card -->
+                <div class="result-card metadata-card">
+                    <div class="card-header">
+                        <h2>AI Analysis & Query</h2>
+                    </div>
+                    <div class="metadata-content">
+                        <div class="explanation-box">
+                            <h3>Reasoning</h3>
+                            <p id="reasoning-text">The AI has selected a Bar Chart to plot the categories because...</p>
+                        </div>
+
+                        <div class="sql-box">
+                            <div class="sql-header">
+                                <h3>Generated SQL Query</h3>
+                                <button class="copy-btn" id="copy-sql-btn" title="Copy SQL Query">
+                                    <span class="copy-icon">📋</span>
+                                    <span class="copy-text">Copy</span>
+                                </button>
+                            </div>
+                            <pre><code id="sql-code">SELECT * FROM orders;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabular View Section -->
+            <div class="result-card table-card">
+                <div class="card-header">
+                    <h2>Raw Query Results</h2>
+                    <span class="row-count-badge" id="row-count-badge">0 rows</span>
+                </div>
+                <div class="table-scroll-container">
+                    <table class="data-table" id="data-table">
+                        <thead>
+                            <tr id="table-headers">
+                                <!-- Dynamic Headers -->
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Initial Welcome Placeholder -->
+        <section class="welcome-placeholder" id="welcome-placeholder">
+            <div class="welcome-content">
+                <div class="welcome-spark">💡</div>
+                <h2>Explore Your E-Commerce Data</h2>
+                <p>Click on one of the common KPIs above, or type in a custom question like <strong>"Show me the
+                        categories with their descriptions"</strong> or <strong>"How many items did customer varsha
+                        order?"</strong> to retrieve instant charts and query breakdowns.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Error Modal / Banner -->
+    <div class="error-banner hidden" id="error-banner">
+        <div class="error-content">
+            <span class="error-icon">❌</span>
+            <p id="error-message">Failed to retrieve data. Please check your SQL syntax.</p>
+            <button class="close-error" id="close-error-btn">×</button>
+        </div>
+    </div>
+
+    <script src="/static/script.js?v=1.0.3"></script>
+</body>
+
+</html>
