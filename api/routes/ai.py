@@ -10,6 +10,7 @@ from typing import List
 import schemas
 from database import get_db
 from api.utils.chart_generator import generate_chart_base64
+from api.utils.schema_pruner import prune_schema
 
 
 router = APIRouter(
@@ -17,49 +18,14 @@ router = APIRouter(
     tags=["AI Features"]
 )
 
-# Schema structure to guide the LLM
-SCHEMA_DEFINITION = """
-1. categories:
-   - id: SERIAL (Integer, Primary Key)
-   - name: VARCHAR(100) (Unique)
-   - description: TEXT
-2. products:
-   - id: SERIAL (Integer, Primary Key)
-   - name: VARCHAR(255)
-   - category_id: INTEGER (Foreign Key to categories.id)
-   - price: NUMERIC(10, 2)
-   - stock: INTEGER
-3. customers:
-   - id: SERIAL (Integer, Primary Key)
-   - name: VARCHAR(255)
-   - email: VARCHAR(255) (Unique)
-   - city: VARCHAR(100)
-4. orders:
-   - id: SERIAL (Integer, Primary Key)
-   - customer_id: INTEGER (Foreign Key to customers.id)
-   - order_date: TIMESTAMP WITH TIME ZONE
-   - total_amount: NUMERIC(12, 2)
-5. order_items:
-   - id: SERIAL (Integer, Primary Key)
-   - order_id: INTEGER (Foreign Key to orders.id)
-   - product_id: INTEGER (Foreign Key to products.id)
-   - quantity: INTEGER
-   - unit_price: NUMERIC(10, 2)
-6. reviews:
-   - id: SERIAL (Integer, Primary Key)
-   - customer_id: INTEGER (Foreign Key to customers.id)
-   - product_id: INTEGER (Foreign Key to products.id)
-   - rating: INTEGER (1 to 5)
-   - review_text: TEXT
-   - review_date: TIMESTAMP WITH TIME ZONE
-"""
 
-SYSTEM_PROMPT = f"""
+def get_system_prompt(schema_def: str) -> str:
+    return f"""
 You are an expert PostgreSQL database analyst.
 Your task is to take a user's natural language question, look at the database schema, generate a valid PostgreSQL query to answer the question, and select the best chart type to represent the query results.
 
 Database Schema:
-{SCHEMA_DEFINITION}
+{schema_def}
 
 Rules:
 1. The SQL query must be compatible with standard PostgreSQL.
@@ -89,6 +55,7 @@ Example JSON output structure:
 }}
 """
 
+
 FORBIDDEN_KEYWORDS = re.compile(
     r"\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|commit|rollback|replace)\b", 
     re.IGNORECASE
@@ -108,6 +75,10 @@ async def ai_query_database(request: schemas.AIQueryRequest, db: Session = Depen
             detail="GROQ_API_KEY environment variable is not configured. Please add it to your .env file."
         )
 
+    # 1. Dynamically prune database schema based on the query keywords
+    schema_def = prune_schema(request.prompt)
+    system_prompt = get_system_prompt(schema_def)
+
     # Call Groq API
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
@@ -120,7 +91,7 @@ async def ai_query_database(request: schemas.AIQueryRequest, db: Session = Depen
         "messages": [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT
+                "content": system_prompt
             },
             {
                 "role": "user",
